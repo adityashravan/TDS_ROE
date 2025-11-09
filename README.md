@@ -3,7 +3,7 @@
 This repository demonstrates a GitHub Actions matrix build strategy with artifact management.
 
 ## Contact Information
-**Email:** adityashravan2003@gmail.com
+**Email:** 23f3003784@ds.study.iitm.ac.in
 
 ## Project Overview
 This project showcases:
