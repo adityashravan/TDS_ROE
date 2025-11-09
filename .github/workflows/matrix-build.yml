@@ -1,0 +1,86 @@
+name: Matrix Build with Artifacts
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  matrix-build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ['3.9', '3.10', '3.11']
+        include:
+          - os: ubuntu-latest
+            os-name: linux
+          - os: macos-latest
+            os-name: macos
+          - os: windows-latest
+            os-name: windows
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+      
+      - name: matrix-002880f
+        run: |
+          echo "Building for OS: ${{ matrix.os }} with Python ${{ matrix.python-version }}"
+          python --version
+      
+      - name: Generate build information
+        run: |
+          python -c "import sys; import platform; import json; data = {'python_version': sys.version, 'platform': platform.platform(), 'os': '${{ matrix.os }}', 'python_short': '${{ matrix.python-version }}'}; print(json.dumps(data, indent=2))" > build-info.json
+        shell: bash
+      
+      - name: Create build artifact
+        run: |
+          echo "Build Output for Matrix Configuration" > output.txt
+          echo "=======================================" >> output.txt
+          echo "OS: ${{ matrix.os }}" >> output.txt
+          echo "Python Version: ${{ matrix.python-version }}" >> output.txt
+          echo "Build Time: $(date)" >> output.txt
+          echo "Build ID: 002880f" >> output.txt
+          echo "" >> output.txt
+          echo "Build completed successfully!" >> output.txt
+        shell: bash
+      
+      - name: Create additional artifacts
+        run: |
+          python -c "print('Matrix build artifact for ${{ matrix.os }} - Python ${{ matrix.python-version }}')" > matrix-output.txt
+        shell: bash
+      
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-002880f-${{ matrix.os-name }}-py${{ matrix.python-version }}
+          path: |
+            output.txt
+            build-info.json
+            matrix-output.txt
+          retention-days: 30
+      
+      - name: Display artifact info
+        run: |
+          echo "Artifact created: build-002880f-${{ matrix.os-name }}-py${{ matrix.python-version }}"
+          echo "Contents:"
+          cat output.txt
+        shell: bash
+
+  summary:
+    needs: matrix-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build Summary
+        run: |
+          echo "All matrix builds completed successfully!"
+          echo "Total configurations built: 9 (3 OS × 3 Python versions)"
+          echo "Artifact prefix: build-002880f"
